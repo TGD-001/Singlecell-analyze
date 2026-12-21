@@ -1,0 +1,20 @@
+library(dplyr)
+library(Seurat)
+library(patchwork)
+library(tidyverse)
+library(ggplot2)
+library(RColorBrewer)
+library(readxl)
+
+outfolder <-"./R/R_09_markerplot/"
+seurat_object <- readRDS("./R/R_02_Integration/integration_annotation.rds")
+current_levels <- levels(seurat_object@active.ident)
+new_levels <- c("Myocyte", "Myocyte_Pnpla8+", "MTJ", "NMJ", "Adipocyte", "Tracheal","Glial","Prohemocyte","oenocytoids","oenocytoids_COMP+","Plasma","Plasma_Ten-m+","Plasma_GRP+","Plasma_tbx1-a+")
+new_levels_reversed <- rev(new_levels)
+seurat_object@active.ident <- factor(seurat_object@active.ident, levels = new_levels_reversed)
+
+features <- read_excel("./R/R_09_markerplot/marker_gene.xlsx", col_names = FALSE) %>% pull(2)
+new_gene_names <- read_excel("./R/R_09_markerplot/marker_gene.xlsx", col_names = FALSE) %>% pull(1)
+gene_name_map <- setNames(new_gene_names, features)
+p <- DotPlot(seurat_object, features = features, cols = c("white", "red")) +scale_x_discrete(labels = gene_name_map[features]) + RotatedAxis()
+ggsave(paste0(outfolder, "marker_dot_plot.pdf"), p, width = 12, height = 8)

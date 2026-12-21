@@ -1,0 +1,117 @@
+library(Seurat)
+library(dplyr)
+library(ggplot2)
+library(harmony)
+library(clustree)
+
+dim_range <- 1:30
+resolution_arg = 0.4
+outfolder <-"./R/R_06_subcell/"
+subcell <- "Hemolymph"
+
+object.combined <- readRDS("./R/R_02_Integration/integration_annotation.rds")
+sub_cells <- subset(object.combined, subset = celltype %in% c("Plasma","oenocytoids","oenocytoids_COMP+","Plasma_Ten-m+","Prohemocyte","Plasma_GRP+","Plasma_tbx1-a+"))
+
+#原PCA、CCA
+target_cells <- sub_cells
+target_cells <- FindNeighbors(target_cells, reduction = "integrated.dr", dims = dim_range)
+target_cells <- FindClusters(target_cells, resolution = resolution_arg)
+target_cells <- RunUMAP(target_cells, dims = dim_range, reduction = "integrated.dr")
+
+p <- DimPlot(target_cells, reduction = "umap", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder, subcell, "1_cluster.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "orig.ident", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "1_orig_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "celltype", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "1_celltype_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", group.by = "celltype", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "1_celltype.pdf"), p, width = 12, height = 8)
+
+DefaultAssay(target_cells) <- "RNA"
+target_cells <- NormalizeData(target_cells)
+target_cells<- JoinLayers(target_cells)
+All_markers <- FindAllMarkers(target_cells, assay = "RNA", only.pos = TRUE)
+write.table(All_markers[All_markers$p_val_adj <= 0.05 & All_markers$avg_log2FC > 0.5 & All_markers$pct.1 > 0.1,],
+ file = paste0(outfolder,subcell,"1_all_markers.xls") , sep = "\t", col.names = TRUE, row.names = F, quote = F)
+
+#原PCA、harmony
+target_cells <- sub_cells
+target_cells <- RunHarmony(target_cells, group.by.vars = "orig.ident", assay.use = 'SCT')
+target_cells <- FindNeighbors(target_cells, reduction = "harmony", dims = dim_range)
+target_cells <- FindClusters(target_cells, resolution = resolution_arg)
+target_cells <- RunUMAP(target_cells, dims = dim_range, reduction = "harmony")
+
+p <- DimPlot(target_cells, reduction = "umap", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder, subcell, "2_cluster.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "orig.ident", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "2_orig_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "celltype", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "2_celltype_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", group.by = "celltype", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "2_celltype.pdf"), p, width = 12, height = 8)
+
+DefaultAssay(target_cells) <- "RNA"
+target_cells <- NormalizeData(target_cells)
+target_cells<- JoinLayers(target_cells)
+All_markers <- FindAllMarkers(target_cells, assay = "RNA", only.pos = TRUE)
+write.table(All_markers[All_markers$p_val_adj <= 0.05 & All_markers$avg_log2FC > 0.5 & All_markers$pct.1 > 0.1,],
+ file = paste0(outfolder,subcell,"2_all_markers.xls") , sep = "\t", col.names = TRUE, row.names = F, quote = F)
+
+#新PCA、CCA
+target_cells <- sub_cells
+DefaultAssay(target_cells) <- "RNA"
+target_cells<- NormalizeData(target_cells)
+target_cells<- FindVariableFeatures(target_cells)
+target_cells<- ScaleData(target_cells)
+target_cells <- RunPCA(target_cells)
+set.seed(123)
+
+target_cells <- IntegrateLayers(target_cells, method = CCAIntegration,verbose = FALSE)
+target_cells <- FindNeighbors(target_cells, reduction = "integrated.dr", dims = dim_range)
+target_cells <- FindClusters(target_cells, resolution = resolution_arg)
+target_cells <- RunUMAP(target_cells, dims = dim_range, reduction = "integrated.dr")
+
+p <- DimPlot(target_cells, reduction = "umap", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder, subcell, "3_cluster.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "orig.ident", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "3_orig_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "celltype", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "3_celltype_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", group.by = "celltype", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "3_celltype.pdf"), p, width = 12, height = 8)
+
+target_cells<- JoinLayers(target_cells)
+All_markers <- FindAllMarkers(target_cells, assay = "RNA", only.pos = TRUE)
+write.table(All_markers[All_markers$p_val_adj <= 0.05 & All_markers$avg_log2FC > 0.5 & All_markers$pct.1 > 0.1,],
+ file = paste0(outfolder,subcell,"3_all_markers.xls") , sep = "\t", col.names = TRUE, row.names = F, quote = F)
+
+#新PCA、Harmony
+target_cells <- sub_cells
+DefaultAssay(target_cells) <- "RNA"
+target_cells<- NormalizeData(target_cells)
+target_cells<- FindVariableFeatures(target_cells)
+target_cells<- ScaleData(target_cells)
+target_cells <- RunPCA(target_cells)
+set.seed(123)
+
+target_cells <- RunHarmony(target_cells, group.by.vars = "orig.ident", assay.use = 'RNA')
+target_cells <- FindNeighbors(target_cells, reduction = "harmony", dims = dim_range)
+target_cells <- FindClusters(target_cells, resolution = resolution_arg)
+target_cells <- RunUMAP(target_cells, dims = dim_range, reduction = "harmony")
+
+p <- DimPlot(target_cells, reduction = "umap", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder, subcell, "4_cluster.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "orig.ident", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "4_orig_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", label=TRUE, split.by = "celltype", ncol = 3, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "4_celltype_split.pdf"), p, width = 12, height = 8)
+p <- DimPlot(target_cells, reduction = "umap", group.by = "celltype", label = TRUE, pt.size = 1)
+ggsave(paste0(outfolder,subcell, "4_celltype.pdf"), p, width = 12, height = 8)
+
+target_cells<- JoinLayers(target_cells)
+All_markers <- FindAllMarkers(target_cells, assay = "RNA", only.pos = TRUE)
+write.table(All_markers[All_markers$p_val_adj <= 0.05 & All_markers$avg_log2FC > 0.5 & All_markers$pct.1 > 0.1,],
+ file = paste0(outfolder,subcell,"4_all_markers.xls") , sep = "\t", col.names = TRUE, row.names = F, quote = F)
+
+
+

@@ -1,0 +1,42 @@
+library(tradeSeq)
+library(Seurat)
+library(SingleCellExperiment)
+library(ggplot2)
+library(slingshot)
+library(qs)
+library(tidyverse)
+library(BiocParallel)
+
+outfolder <-"/histor/wangxh/tangguodong/singlecell/data/GS_combin.bak/R/R_12_tradeSeq/"
+celltype <- "Prohemocyte_Plasma_seed1"
+nknot <- 6
+seed <- 1
+
+sling <- qread("/histor/wangxh/tangguodong/singlecell/data/GS_combin.bak/R/R_11_slingshot/Prohemocyte_Plasma_sling.qs")
+counts <- sling@assays@data$counts
+top_genes <- head(order(rowVars(counts), decreasing = TRUE), 3000)
+top_counts <- counts[top_genes, ]
+
+SDS <- SlingshotDataSet(sling)
+
+set.seed(seed)
+system.time({
+  sce <- fitGAM(
+    counts = top_counts,
+    sds = SDS,
+    nknots = nknot, 
+    verbose = TRUE,
+    parallel = TRUE,BPPARAM = MulticoreParam(workers = 8)
+  )
+})
+
+assoRes <- associationTest(sce)
+
+diff.genes <- subset(assoRes, pvalue < 0.05)
+diff.genes <- subset(diff.genes, meanLogFC > 0.5)
+diff.genes <- diff.genes %>% arrange(desc(meanLogFC))
+
+write.table(diff.genes,file = paste0(outfolder,celltype,"_diff.genes.tsv"),,sep = "\t", row.names = TRUE, quote = FALSE)
+
+qsave(sce,paste0(outfolder,celltype,"_tradeSeq.qs"))
+

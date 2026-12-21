@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N R_01_QC_doublefinder
+#PBS -j oe
+#PBS -d /histor/wangxh/tangguodong/singlecell/data/G_sample9
+#PBS -l nodes=1:ppn=2
+#PBS -l mem=150gb
+#PBS -l walltime=200:00:00
+#PBS -q batch
+
+
+echo "=== 作业开始时间 ==="
+date
+
+#pc=20;hv=2000;resolution=0.2
+#pc=25;resolution=0.2;k_number <- 30
+source /histor/wangxh/tangguodong/miniconda3/etc/profile.d/conda.sh
+conda activate R
+
+Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_01_QC_doublefinder.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_02_Integratedata.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_03_findmarker.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_04_annotation.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_05_cellradio.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_06_subcell.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_07_DEG.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_11_scTenifoldKnk.r.bak
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_07.3_DEG.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_10_cell_identity.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_07.4_DEGplot.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_12_cell_correlation.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_08.2_upset.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_20_hdWGCNA.r
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_06_subcell.r.NMJ
+#Rscript  /histor/wangxh/tangguodong/singlecell/data/G_sample9/R_22_ROGUE.r
+
+echo "=== 作业结束时间 ==="
+date
+
+
+
+
+
+
+
+
+
+
+
+
