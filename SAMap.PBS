@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N SAMap
+#PBS -j oe
+#PBS -d /histor/wangxh/tangguodong/singlecell/data/download_sn_data/SAMap_data
+#PBS -l nodes=1:ppn=2
+#PBS -l mem=150gb
+#PBS -l walltime=200:00:00
+#PBS -q batch
+
+
+echo "=== 作业开始时间 ==="
+date
+
+source /histor/wangxh/tangguodong/miniconda3/etc/profile.d/conda.sh
+conda activate SAMap
+
+
+python /histor/wangxh/tangguodong/singlecell/data/download_sn_data/SAMap.py
+
+echo "=== 作业结束时间 ==="
+date
+
+
+
+
+
+
+
+
+
+
+
+
