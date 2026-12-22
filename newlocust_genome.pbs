@@ -1,0 +1,11 @@
+#!/bin/bash
+#PBS -N locustgenome 
+#PBS -j oe
+#PBS -d "/histor/wangxh/tangguodong/singlecell/newlocustgenome3/"
+#PBS -l nodes=1:ppn=1
+#PBS -l mem=60gb  # 申请150GB的内存空间
+#PBS -l walltime=1200:00:00
+#PBS -q batch
+
+cellranger mkref --genome=Locustgenome --fasta=/histor/wangxh/tangguodong/transport/LM.v3.chromosome_changFormat_plus_MT.fa --genes=/histor/wangxh/tangguodong/transport/LM.v3.chromosome_plus_MT_prot.Annotation.gtf --memgb=50
+
